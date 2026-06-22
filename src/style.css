@@ -10,26 +10,89 @@
 html,
 body {
   margin: 0;
-  min-height: 100dvh;
+  height: 100dvh;
   background: #111;
   color: #eee;
 }
 
 #app {
-  min-height: 100dvh;
-}
-
-.screen {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 100dvh;
-  padding: 1rem;
-  text-align: center;
+  height: 100dvh;
 }
 
-.muted {
-  color: #999;
+.status {
+  position: fixed;
+  inset: 0 0 auto 0;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  font-size: 0.95rem;
+  z-index: 10;
+  background: #222;
+  border-bottom: 1px solid #333;
+}
+
+.status[data-kind="error"] {
+  background: #5a1a1a;
+}
+
+.status[data-kind="success"] {
+  background: #1d4d2b;
+}
+
+.stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+}
+
+.stage video,
+.stage canvas {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.stage canvas {
+  /* Show the captured pixels crisply rather than blurred. */
+  image-rendering: pixelated;
+  background: #fff;
+}
+
+.controls {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  padding: 1rem;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  background: #161616;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid #444;
+  background: #2a2a2a;
+  color: #eee;
+  font-size: 1.1rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn.primary {
+  background: #2f6df6;
+  border-color: #2f6df6;
+  color: #fff;
 }
