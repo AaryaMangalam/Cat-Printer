@@ -1,5 +1,6 @@
 import "./style.css";
 import { startCamera, captureFrame } from "./camera";
+import { formatStamp } from "./stamp";
 import { printCanvas, bluetoothAvailable } from "./printer";
 
 const video = document.querySelector<HTMLVideoElement>("#preview")!;
@@ -39,7 +40,7 @@ function showCapturedView(): void {
 
 snapBtn.addEventListener("click", () => {
   try {
-    captureFrame(video, canvas);
+    captureFrame(video, canvas, formatStamp());
     showCapturedView();
     setStatus("Captured. Tap Print to send it to the printer.", "info");
   } catch (err) {
