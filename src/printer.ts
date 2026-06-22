@@ -11,6 +11,11 @@ export function bluetoothAvailable(): boolean {
 // stops). A short gap lets the printer keep up. Lower = faster but riskier.
 const ROW_DELAY_MS = 20;
 
+// Print darkness (thermal energy). Higher = darker. The SDK default is 24000;
+// the original Python maxed out at 65535 (0xffff). Raise gradually — very high
+// values can overheat the printer or make dark areas bleed together.
+const PRINT_ENERGY = 32000;
+
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 // A single printer instance is reused across prints so we don't re-prompt the
@@ -33,6 +38,11 @@ async function ensureConnected(): Promise<CatPrinter> {
  */
 export async function printCanvas(canvas: HTMLCanvasElement): Promise<void> {
   const p = await ensureConnected();
+
+  // Apply darkness on every print so it can be tuned without re-pairing.
+  await p.setEnergy(PRINT_ENERGY);
+  await p.applyEnergy();
+
   const rows = floydSteinbergRows(canvas);
 
   // Send every row (including blank ones) so paper advances uniformly and the
