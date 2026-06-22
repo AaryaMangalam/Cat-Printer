@@ -12,17 +12,46 @@
     <div id="app">
       <div id="status" class="status" hidden></div>
 
-      <div class="stage">
-        <canvas id="capture" hidden></canvas>
-        <p id="placeholder" class="placeholder">Tap “Take Photo” to start 📷</p>
+      <section id="home" class="home">
+        <svg
+          class="logo"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+          />
+          <circle cx="12" cy="13" r="4" />
+        </svg>
+        <div class="home-actions">
+          <button id="take" class="btn" type="button">Take Photo</button>
+          <button id="upload" class="btn" type="button">Upload Image</button>
+        </div>
+      </section>
+
+      <div id="stage" class="stage" hidden>
+        <canvas id="capture"></canvas>
       </div>
 
-      <div class="controls">
-        <button id="take" class="btn primary" type="button">Take Photo 📷</button>
-        <button id="print" class="btn primary" type="button" hidden>Print 🖨️</button>
+      <div id="controls" class="controls" hidden>
+        <button id="retake" class="btn" type="button">Retake</button>
+        <button id="print" class="btn" type="button">Print</button>
       </div>
 
-      <input id="file" class="hidden-input" type="file" accept="image/*" capture="environment" />
+      <input
+        id="camera-input"
+        class="hidden-input"
+        type="file"
+        accept="image/*"
+        capture="environment"
+      />
+      <input id="upload-input" class="hidden-input" type="file" accept="image/*" />
     </div>
 
     <script type="module" src="/src/main.ts"></script>

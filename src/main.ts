@@ -4,9 +4,14 @@ import { formatStamp } from "./stamp";
 import { printCanvas, bluetoothAvailable } from "./printer";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#capture")!;
-const placeholder = document.querySelector<HTMLParagraphElement>("#placeholder")!;
-const fileInput = document.querySelector<HTMLInputElement>("#file")!;
+const home = document.querySelector<HTMLElement>("#home")!;
+const stage = document.querySelector<HTMLElement>("#stage")!;
+const controls = document.querySelector<HTMLElement>("#controls")!;
+const cameraInput = document.querySelector<HTMLInputElement>("#camera-input")!;
+const uploadInput = document.querySelector<HTMLInputElement>("#upload-input")!;
 const takeBtn = document.querySelector<HTMLButtonElement>("#take")!;
+const uploadBtn = document.querySelector<HTMLButtonElement>("#upload")!;
+const retakeBtn = document.querySelector<HTMLButtonElement>("#retake")!;
 const printBtn = document.querySelector<HTMLButtonElement>("#print")!;
 const statusEl = document.querySelector<HTMLDivElement>("#status")!;
 
@@ -24,26 +29,30 @@ function describe(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-// "Take Photo" opens the device camera (or photo picker) via the file input.
-takeBtn.addEventListener("click", () => fileInput.click());
-
-fileInput.addEventListener("change", async () => {
-  const file = fileInput.files?.[0];
-  fileInput.value = ""; // reset so picking the same source again still fires
+// Shared handler for both the camera and upload file inputs.
+async function handleFile(input: HTMLInputElement): Promise<void> {
+  const file = input.files?.[0];
+  input.value = ""; // reset so picking the same source again still fires
   if (!file) return;
 
   try {
     await loadImageToCanvas(file, canvas, formatStamp());
-    canvas.hidden = false;
-    placeholder.hidden = true;
-    printBtn.hidden = false;
-    takeBtn.textContent = "Retake 📷";
+    home.hidden = true;
+    stage.hidden = false;
+    controls.hidden = false;
     hasPhoto = true;
-    setStatus("Photo ready. Tap Print to send it to the printer.", "info");
+    setStatus("Image ready. Tap Print to send it to the printer.", "info");
   } catch (err) {
-    setStatus(`Could not load photo: ${describe(err)}`, "error");
+    setStatus(`Could not load image: ${describe(err)}`, "error");
   }
-});
+}
+
+// "Take Photo"/"Retake" open the device camera; "Upload Image" opens the picker.
+takeBtn.addEventListener("click", () => cameraInput.click());
+retakeBtn.addEventListener("click", () => cameraInput.click());
+uploadBtn.addEventListener("click", () => uploadInput.click());
+cameraInput.addEventListener("change", () => handleFile(cameraInput));
+uploadInput.addEventListener("change", () => handleFile(uploadInput));
 
 printBtn.addEventListener("click", async () => {
   if (!hasPhoto) return;
@@ -52,16 +61,16 @@ printBtn.addEventListener("click", async () => {
     return;
   }
   printBtn.disabled = true;
-  takeBtn.disabled = true;
+  retakeBtn.disabled = true;
   try {
-    setStatus("Connecting to printer…", "info");
+    setStatus("Connecting to printer...", "info");
     await printCanvas(canvas);
-    setStatus("Printed ✅", "success");
+    setStatus("Printed", "success");
   } catch (err) {
     setStatus(`Print failed: ${describe(err)}`, "error");
   } finally {
     printBtn.disabled = false;
-    takeBtn.disabled = false;
+    retakeBtn.disabled = false;
   }
 });
 
