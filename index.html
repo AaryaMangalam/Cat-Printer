@@ -13,15 +13,16 @@
       <div id="status" class="status" hidden></div>
 
       <div class="stage">
-        <video id="preview" playsinline autoplay muted></video>
         <canvas id="capture" hidden></canvas>
+        <p id="placeholder" class="placeholder">Tap “Take Photo” to start 📷</p>
       </div>
 
       <div class="controls">
-        <button id="snap" class="btn primary" type="button">Snap 📸</button>
-        <button id="retake" class="btn" type="button" hidden>Retake</button>
+        <button id="take" class="btn primary" type="button">Take Photo 📷</button>
         <button id="print" class="btn primary" type="button" hidden>Print 🖨️</button>
       </div>
+
+      <input id="file" class="hidden-input" type="file" accept="image/*" capture="environment" />
     </div>
 
     <script type="module" src="/src/main.ts"></script>
