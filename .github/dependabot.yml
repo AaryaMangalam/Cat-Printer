@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # Keep npm dependencies (Vite, TypeScript, the printer SDK) up to date.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Keep the GitHub Actions used by the deploy workflow up to date.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
