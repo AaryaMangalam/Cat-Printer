@@ -1,7 +1,13 @@
 import "./style.css";
 import { loadImageToCanvas } from "./camera";
 import { formatStamp } from "./stamp";
-import { printCanvas, bluetoothAvailable } from "./printer";
+import { dither, toRows, type DitherMethod } from "./dither";
+import { printRows, bluetoothAvailable } from "./printer";
+
+// Locked-in print settings, tuned on the GT01.
+const DITHER_METHOD: DitherMethod = "atkinson";
+const CONTRAST = 20;
+const ROW_DELAY_MS = 0;
 
 const canvas = document.querySelector<HTMLCanvasElement>("#capture")!;
 const home = document.querySelector<HTMLElement>("#home")!;
@@ -37,11 +43,11 @@ async function handleFile(input: HTMLInputElement): Promise<void> {
 
   try {
     await loadImageToCanvas(file, canvas, formatStamp());
+    hasPhoto = true;
     home.hidden = true;
     stage.hidden = false;
     controls.hidden = false;
-    hasPhoto = true;
-    setStatus("Image ready. Tap Print to send it to the printer.", "info");
+    setStatus("Photo ready. Tap Print to send it to the printer.", "info");
   } catch (err) {
     setStatus(`Could not load image: ${describe(err)}`, "error");
   }
@@ -64,7 +70,8 @@ printBtn.addEventListener("click", async () => {
   retakeBtn.disabled = true;
   try {
     setStatus("Connecting to printer...", "info");
-    await printCanvas(canvas);
+    const rows = toRows(dither(canvas, DITHER_METHOD, CONTRAST));
+    await printRows(rows, { rowDelayMs: ROW_DELAY_MS });
     setStatus("Printed", "success");
   } catch (err) {
     setStatus(`Print failed: ${describe(err)}`, "error");
